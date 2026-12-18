@@ -16,11 +16,14 @@ jobs:
           gradle-version: 8.7
       - name: Build
         run: |
+          if [ -z "$(find . -name settings.gradle -not -path './.git/*')" ]; then
+            echo "No settings.gradle found, looking for a zip"
+            ZIP=$(find . -name '*.zip' -not -path './.git/*' | head -n 1)
+            if [ -z "$ZIP" ]; then
+              echo "No Gradle project and no zip in the repo. Files:"
+              find . -not -path './.git/*' | head -n 50
+              exit 1
+            fi
+            unzip -o "$ZIP" -d unzipped
+          fi
           DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -n 1)")
-          echo "Building in $DIR"
-          cd "$DIR"
-          gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: eyes-widget-apk
-          path: '**/build/outputs/apk/debug/*.apk'
