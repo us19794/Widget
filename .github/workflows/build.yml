@@ -27,3 +27,12 @@ jobs:
             unzip -o "$ZIP" -d unzipped
           fi
           DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -n 1)")
+          echo "Building in $DIR"
+          cd "$DIR"
+          gradle assembleDebug --no-daemon --stacktrace
+          find . -name '*.apk'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eyes-widget-apk
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
